@@ -1,0 +1,33 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  A10000000000000000000001 /* Project object */ = {isa = PBXProject; buildConfigurationList = A10000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A10000000000000000000003; productRefGroup = A10000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000005); };
+  A10000000000000000000003 = {isa = PBXGroup; children = (A10000000000000000000006, A10000000000000000000007, A10000000000000000000008, A10000000000000000000009); sourceTree = "<group>"; };
+  A10000000000000000000004 = {isa = PBXGroup; children = (A1000000000000000000000A); name = Products; sourceTree = "<group>"; };
+  A10000000000000000000006 = {isa = PBXGroup; children = (A1000000000000000000000B, A1000000000000000000000C, A1000000000000000000000D); path = src; sourceTree = "<group>"; };
+  A10000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = src/Info.plist; sourceTree = "<group>"; };
+  A10000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = wrapper.application; path = SpectrumBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  A10000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = text; path = README.md; sourceTree = "<group>"; };
+  A1000000000000000000000A = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpectrumBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  A1000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+  A1000000000000000000000C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumModel.swift; sourceTree = "<group>"; };
+  A1000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+  A10000000000000000000010 = {isa = PBXBuildFile; fileRef = A1000000000000000000000B; };
+  A10000000000000000000011 = {isa = PBXBuildFile; fileRef = A1000000000000000000000C; };
+  A10000000000000000000012 = {isa = PBXBuildFile; fileRef = A1000000000000000000000D; };
+  A10000000000000000000013 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000010, A10000000000000000000011, A10000000000000000000012); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000014 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000015 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000016; buildPhases = (A10000000000000000000013, A10000000000000000000014, A10000000000000000000015); buildRules = (); dependencies = (); name = SpectrumBar; productName = SpectrumBar; productReference = A1000000000000000000000A; productType = "com.apple.product-type.application"; };
+  A10000000000000000000017 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = src/Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.2; PRODUCT_BUNDLE_IDENTIFIER = com.example.SpectrumBar; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Debug; };
+  A10000000000000000000018 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = src/Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.2; PRODUCT_BUNDLE_IDENTIFIER = com.example.SpectrumBar; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
+  A10000000000000000000019 = {isa = XCBuildConfiguration; buildSettings = {}; name = Debug; };
+  A1000000000000000000001A = {isa = XCBuildConfiguration; buildSettings = {}; name = Release; };
+  A10000000000000000000016 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000017, A10000000000000000000018); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  A10000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000019, A1000000000000000000001A); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+ };
+ rootObject = A10000000000000000000001;
+}
