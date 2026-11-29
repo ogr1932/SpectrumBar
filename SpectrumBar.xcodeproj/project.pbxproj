@@ -7,7 +7,7 @@
   A10000000000000000000001 /* Project object */ = {isa = PBXProject; buildConfigurationList = A10000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A10000000000000000000003; productRefGroup = A10000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000005); };
   A10000000000000000000003 = {isa = PBXGroup; children = (A10000000000000000000006, A10000000000000000000007, A10000000000000000000008, A10000000000000000000009); sourceTree = "<group>"; };
   A10000000000000000000004 = {isa = PBXGroup; children = (A1000000000000000000000A); name = Products; sourceTree = "<group>"; };
-  A10000000000000000000006 = {isa = PBXGroup; children = (A1000000000000000000000B, A1000000000000000000000C, A1000000000000000000000D); path = src; sourceTree = "<group>"; };
+  A10000000000000000000006 = {isa = PBXGroup; children = (A1000000000000000000000B, A1000000000000000000000C, A1000000000000000000000D, A1000000000000000000000E, A1000000000000000000000F, A10000000000000000000020); path = src; sourceTree = "<group>"; };
   A10000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = src/Info.plist; sourceTree = "<group>"; };
   A10000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = wrapper.application; path = SpectrumBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
   A10000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = text; path = README.md; sourceTree = "<group>"; };
@@ -15,10 +15,16 @@
   A1000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
   A1000000000000000000000C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumModel.swift; sourceTree = "<group>"; };
   A1000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+  A1000000000000000000000E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumVisualization.swift; sourceTree = "<group>"; };
+  A1000000000000000000000F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCapture.swift; sourceTree = "<group>"; };
+  A10000000000000000000020 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumProcessor.swift; sourceTree = "<group>"; };
   A10000000000000000000010 = {isa = PBXBuildFile; fileRef = A1000000000000000000000B; };
   A10000000000000000000011 = {isa = PBXBuildFile; fileRef = A1000000000000000000000C; };
   A10000000000000000000012 = {isa = PBXBuildFile; fileRef = A1000000000000000000000D; };
-  A10000000000000000000013 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000010, A10000000000000000000011, A10000000000000000000012); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000021 = {isa = PBXBuildFile; fileRef = A1000000000000000000000E; };
+  A10000000000000000000022 = {isa = PBXBuildFile; fileRef = A1000000000000000000000F; };
+  A10000000000000000000023 = {isa = PBXBuildFile; fileRef = A10000000000000000000020; };
+  A10000000000000000000013 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000010, A10000000000000000000011, A10000000000000000000012, A10000000000000000000021, A10000000000000000000022, A10000000000000000000023); runOnlyForDeploymentPostprocessing = 0; };
   A10000000000000000000014 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
   A10000000000000000000015 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
   A10000000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000016; buildPhases = (A10000000000000000000013, A10000000000000000000014, A10000000000000000000015); buildRules = (); dependencies = (); name = SpectrumBar; productName = SpectrumBar; productReference = A1000000000000000000000A; productType = "com.apple.product-type.application"; };

@@ -5,23 +5,42 @@ import SwiftUI
 @main
 struct SpectrumBarApp: App {
   @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-  var body: some Scene { Settings { EmptyView() } }
+  var body: some Scene {
+    Window("SpectrumBar", id: "main") {
+      ContentView(model: delegate.model)
+        .background {
+          TouchBarWindowInstaller(controller: delegate.windowTouchBarController)
+            .frame(width: 0, height: 0)
+        }
+    }
+    .defaultSize(width: 600, height: 420)
+    .windowResizability(.contentSize)
+  }
+}
+
+private struct TouchBarWindowInstaller: NSViewRepresentable {
+  let controller: TouchBarWindowController
+
+  func makeNSView(context: Context) -> NSView {
+    let view = NSView(frame: .zero)
+    DispatchQueue.main.async { [weak view] in
+      if let window = view?.window { controller.attach(to: window) }
+    }
+    return view
+  }
+
+  func updateNSView(_ view: NSView, context: Context) {
+    guard let window = view.window else { return }
+    controller.attach(to: window)
+  }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-  private var window: NSWindow?
-  private let model = SpectrumModel()
+  let model = SpectrumModel()
+  lazy var windowTouchBarController = TouchBarWindowController(model: model)
   private var persistentTouchBar: PersistentTouchBarController?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
-    let root = ContentView(model: model)
-    let controller = TouchBarWindowController(rootView: root, model: model)
-    let window = NSWindow(contentViewController: controller)
-    window.title = "SpectrumBar"
-    window.setContentSize(NSSize(width: 560, height: 300))
-    window.center()
-    window.makeKeyAndOrderFront(nil)
-    self.window = window
     let persistent = PersistentTouchBarController(model: model)
     persistentTouchBar = persistent
     persistent.start()
@@ -34,25 +53,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 }
 
-final class TouchBarWindowController: NSViewController {
-  private let rootView: ContentView
+final class TouchBarWindowController: NSObject, NSTouchBarDelegate {
   private let model: SpectrumModel
   private var toggleObservation: AnyCancellable?
-  init(rootView: ContentView, model: SpectrumModel) {
-    self.rootView = rootView
+  private weak var window: NSWindow?
+
+  init(model: SpectrumModel) {
     self.model = model
-    super.init(nibName: nil, bundle: nil)
-  }
-  required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-  override func loadView() { view = NSHostingView(rootView: rootView) }
-  override func viewDidLoad() {
-    super.viewDidLoad()
+    super.init()
     toggleObservation = model.$touchBarEnabled.dropFirst().receive(on: RunLoop.main).sink {
       [weak self] enabled in
-      self?.view.window?.touchBar = enabled ? self?.makeTouchBar() : nil
+      guard let self, let window = self.window else { return }
+      window.touchBar = enabled ? self.makeTouchBar() : nil
     }
   }
-  override func makeTouchBar() -> NSTouchBar? {
+
+  func attach(to window: NSWindow) {
+    guard self.window !== window else { return }
+    self.window = window
+    window.touchBar = model.touchBarEnabled ? makeTouchBar() : nil
+  }
+
+  private func makeTouchBar() -> NSTouchBar? {
     guard model.touchBarEnabled else { return nil }
     let bar = NSTouchBar()
     bar.delegate = self
@@ -64,7 +86,8 @@ final class TouchBarWindowController: NSViewController {
 extension NSTouchBarItem.Identifier {
   static let spectrum = NSTouchBarItem.Identifier("com.example.SpectrumBar.spectrum")
 }
-extension TouchBarWindowController: NSTouchBarDelegate {
+
+extension TouchBarWindowController {
   func touchBar(_ touchBar: NSTouchBar, makeItemForIdentifier identifier: NSTouchBarItem.Identifier)
     -> NSTouchBarItem?
   {
@@ -86,6 +109,9 @@ final class PersistentTouchBarController: NSObject, NSTouchBarDelegate {
   private var modalBar: NSTouchBar?
   private var trayItem: NSCustomTouchBarItem?
   private var observation: AnyCancellable?
+  private var workspaceObserver: NSObjectProtocol?
+  private var appResignObserver: NSObjectProtocol?
+  private var reassertionWorkItem: DispatchWorkItem?
   private var dfrHandle: UnsafeMutableRawPointer?
   private var installed = false
 
@@ -132,15 +158,30 @@ final class PersistentTouchBarController: NSObject, NSTouchBarDelegate {
     bar.defaultItemIdentifiers = [Self.contentIdentifier]
     modalBar = bar
     installed = true
+    observeApplicationChanges()
     observation = model.$touchBarEnabled.removeDuplicates().receive(on: RunLoop.main).sink {
       [weak self] enabled in
-      if enabled { self?.showModal() } else { self?.hideModal() }
+      if enabled {
+        self?.showModal()
+      } else {
+        self?.cancelModalRestore()
+        self?.hideModal()
+      }
     }
   }
 
   func stop() {
     observation?.cancel()
     observation = nil
+    cancelModalRestore()
+    if let workspaceObserver {
+      NSWorkspace.shared.notificationCenter.removeObserver(workspaceObserver)
+      self.workspaceObserver = nil
+    }
+    if let appResignObserver {
+      NotificationCenter.default.removeObserver(appResignObserver)
+      self.appResignObserver = nil
+    }
     hideModal()
     let removeSelector = NSSelectorFromString("removeSystemTrayItem:")
     if let trayItem, NSTouchBarItem.responds(to: removeSelector) {
@@ -156,6 +197,39 @@ final class PersistentTouchBarController: NSObject, NSTouchBarDelegate {
       self.dfrHandle = nil
     }
     installed = false
+  }
+
+  private func observeApplicationChanges() {
+    workspaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
+      forName: NSWorkspace.didActivateApplicationNotification,
+      object: NSWorkspace.shared,
+      queue: .main
+    ) { [weak self] _ in
+      self?.scheduleModalRestore()
+    }
+    appResignObserver = NotificationCenter.default.addObserver(
+      forName: NSApplication.didResignActiveNotification,
+      object: NSApp,
+      queue: .main
+    ) { [weak self] _ in
+      self?.scheduleModalRestore()
+    }
+  }
+
+  private func scheduleModalRestore() {
+    guard installed, model.touchBarEnabled else { return }
+    cancelModalRestore()
+    let workItem = DispatchWorkItem { [weak self] in
+      guard let self, self.installed, self.model.touchBarEnabled else { return }
+      self.showModal()
+    }
+    reassertionWorkItem = workItem
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: workItem)
+  }
+
+  private func cancelModalRestore() {
+    reassertionWorkItem?.cancel()
+    reassertionWorkItem = nil
   }
 
   @objc private func showModal() {

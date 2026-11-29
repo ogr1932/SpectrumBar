@@ -31,6 +31,9 @@ for arch in "${ARCHES[@]}"; do
     -O -j 1 -parse-as-library \
     "$ROOT_DIR/src/main.swift" \
     "$ROOT_DIR/src/ContentView.swift" \
+    "$ROOT_DIR/src/SpectrumVisualization.swift" \
+    "$ROOT_DIR/src/AudioCapture.swift" \
+    "$ROOT_DIR/src/SpectrumProcessor.swift" \
     "$ROOT_DIR/src/SpectrumModel.swift" \
     -framework AppKit \
     -framework SwiftUI \
